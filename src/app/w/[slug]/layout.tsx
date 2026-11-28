@@ -1,35 +1,37 @@
-import { eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import { pendingApprovalCount, userWorkspaces, visibleRooms, workspaceCtx } from "@/lib/workspace";
-import { Sidebar } from "@/components/sidebar";
+import { pendingApprovalCount, userWorkspaces, workspaceCtx } from "@/lib/workspace";
+import { roomList } from "@/lib/room-list";
+import { Shell } from "@/components/shell";
 import { WorkspaceLive } from "@/components/live";
 
 export default async function WorkspaceLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ctx = await workspaceCtx(slug);
   const db = await getDb();
-  const [workspaces, rooms, pending, agents] = await Promise.all([
+  const [workspaces, rooms, pending, [agents]] = await Promise.all([
     userWorkspaces(ctx.user.id),
-    visibleRooms(ctx.workspace.id, ctx.user.id),
+    roomList(ctx.workspace.id, ctx.user.id),
     pendingApprovalCount(ctx.workspace.id),
     db
-      .select({ id: schema.agents.id, archivedAt: schema.agents.archivedAt })
+      .select({ n: count() })
       .from(schema.agents)
-      .where(eq(schema.agents.workspaceId, ctx.workspace.id)),
+      .where(and(eq(schema.agents.workspaceId, ctx.workspace.id), isNull(schema.agents.archivedAt))),
   ]);
 
   return (
-    <div className="flex min-h-dvh flex-col lg:flex-row">
+    <>
       <WorkspaceLive workspaceId={ctx.workspace.id} />
-      <Sidebar
+      <Shell
         workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, slug: ctx.workspace.slug, plan: ctx.workspace.plan }}
         workspaces={workspaces}
-        rooms={rooms.map((r) => ({ id: r.id, name: r.name, visibility: r.visibility }))}
+        rooms={rooms}
         pending={pending}
-        agentCount={agents.filter((a) => !a.archivedAt).length}
-        user={{ name: ctx.user.name, email: ctx.user.email }}
-      />
-      <main className="min-w-0 flex-1">{children}</main>
-    </div>
+        agentCount={Number(agents?.n ?? 0)}
+        user={{ id: ctx.user.id, name: ctx.user.name, email: ctx.user.email }}
+      >
+        {children}
+      </Shell>
+    </>
   );
 }

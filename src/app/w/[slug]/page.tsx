@@ -90,7 +90,7 @@ export default async function Overview({ params }: { params: Promise<{ slug: str
     <Page>
       <div className="flex flex-col gap-1 rise">
         <p className="text-[14px] text-text-2">{workspace.name}</p>
-        <h1 className="text-[32px] leading-[38px] font-medium tracking-[-0.015em]">
+        <h1 className="display-soft text-[34px] leading-[40px]">
           {monthName} <span className="text-muted">{now.getUTCFullYear()}</span>
         </h1>
       </div>
@@ -125,7 +125,7 @@ export default async function Overview({ params }: { params: Promise<{ slug: str
           value={week.toLocaleString("en")}
           note={prevWeek ? `${week >= prevWeek ? "+" : ""}${Math.round(((week - prevWeek) / prevWeek) * 100)}% vs last week` : "first week"}
         />
-        <Stat label="Model spend this month" value={money(Number(spend[0]?.v ?? 0))} note="on your own keys, at list price" />
+        <Stat label="Model spend this month" value={money(Number(spend[0]?.v ?? 0))} note="your keys, list price" />
         <Stat label="Managed tool calls" value={compact(toolCalls)} note={`of ${compact(p.toolCalls)} on ${p.name}`} />
       </div>
 

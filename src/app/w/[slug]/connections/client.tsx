@@ -19,7 +19,7 @@ export function ConnectionRow(props: {
   return (
     <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <Avatar name={props.name} kind="user" size={28} />
+        <Avatar name={props.name} kind="app" size={28} />
         <div className="flex min-w-0 flex-col">
           <span className="text-[14px] font-medium">{props.name}</span>
           <span className="flex items-center gap-2 text-[13px] text-text-2">

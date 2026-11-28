@@ -15,14 +15,14 @@ const base =
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]",
   accent: "bg-accent text-on-accent hover:bg-accent-hover shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]",
-  secondary: "bg-card text-text border border-line-strong hover:bg-raised shadow-sm",
+  secondary: "bg-card text-text border border-line-strong hover:bg-raised",
   ghost: "text-text-2 hover:text-text hover:bg-raised",
   danger: "text-negative border border-line-strong bg-card hover:bg-raised",
 };
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3 text-[13px] rounded-lg",
-  md: "h-9 px-4 text-[14px] rounded-[10px]",
-  lg: "h-12 px-5 text-[15px] rounded-xl",
+  md: "h-10 px-4 text-[14px] rounded-[10px]",
+  lg: "h-12 px-6 text-[15px] rounded-xl",
 };
 
 export function buttonClass(variant: Variant = "secondary", size: Size = "md", className?: string) {
@@ -85,7 +85,7 @@ export function Field({ label, hint, children, htmlFor }: { label: string; hint?
 // ---------- Surfaces ----------
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={clsx("rounded-2xl border border-line bg-card shadow-sm", className)} {...props} />;
+  return <div className={clsx("rounded-2xl border border-line-strong bg-card", className)} {...props} />;
 }
 
 export function Meta({ className, ...props }: ComponentProps<"span">) {
@@ -118,36 +118,57 @@ export function initials(name: string) {
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
 }
 
+/**
+ * Illustrated portraits. People sit in circles; agents sit in rounded squares on their
+ * tone, with a small ledger-green mark. The shape tells you who is who at a glance.
+ */
 export function Avatar({
   name,
   kind,
   tone = "slate",
   size = 28,
+  seed,
   className,
 }: {
   name: string;
-  kind: "user" | "agent";
+  kind: "user" | "agent" | "app";
   tone?: Tone | string;
   size?: number;
+  seed?: string;
   className?: string;
 }) {
+  if (kind === "app") {
+    return (
+      <span
+        aria-hidden
+        className={clsx("inline-flex shrink-0 items-center justify-center rounded-lg border border-line bg-card font-medium text-text-2 select-none", className)}
+        style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.42)) }}
+      >
+        {name.charAt(0).toUpperCase()}
+      </span>
+    );
+  }
   const isAgent = kind === "agent";
-  const radius = isAgent ? Math.max(4, Math.round(size * 0.26)) : size;
+  const radius = isAgent ? Math.max(5, Math.round(size * 0.3)) : size;
+  const src = `/api/avatar/${encodeURIComponent(seed ?? name)}?tone=${isAgent ? tone : "person"}`;
   return (
-    <span
-      aria-hidden
-      className={clsx("inline-flex shrink-0 items-center justify-center font-medium select-none", className)}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: radius,
-        fontSize: Math.max(10, Math.round(size * 0.4)),
-        background: isAgent ? `var(--tone-${tone})` : "var(--raised-2)",
-        color: isAgent ? "#fff" : "var(--text-2)",
-        boxShadow: isAgent ? "inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.12)" : "inset 0 0 0 1px var(--line)",
-      }}
-    >
-      {isAgent ? name.charAt(0).toUpperCase() : initials(name)}
+    <span aria-hidden className={clsx("relative inline-flex shrink-0 select-none", className)} style={{ width: size, height: size }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        loading="lazy"
+        className="block size-full object-cover"
+        style={{ borderRadius: radius, boxShadow: "inset 0 0 0 0.5px var(--line-strong)", background: "var(--raised)" }}
+      />
+      {isAgent && size >= 24 ? (
+        <span
+          className="absolute -right-0.5 -bottom-0.5 rounded-full bg-accent ring-2 ring-[color:var(--bg)]"
+          style={{ width: Math.max(6, Math.round(size * 0.24)), height: Math.max(6, Math.round(size * 0.24)) }}
+        />
+      ) : null}
     </span>
   );
 }
@@ -158,7 +179,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex flex-col gap-2">
-        <h1 className="text-[28px] leading-[34px] font-medium tracking-[-0.01em]">{title}</h1>
+        <h1 className="display-soft text-[30px] leading-[36px]">{title}</h1>
         {description ? <p className="max-w-[60ch] text-[14px] text-text-2">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -167,7 +188,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 }
 
 export function Page({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={clsx("mx-auto flex w-full max-w-[1200px] flex-col gap-8 px-6 py-8 lg:px-8", className)}>{children}</div>;
+  return <div className={clsx("mx-auto flex w-full max-w-[1200px] flex-col gap-8 px-6 py-10 lg:px-10", className)}>{children}</div>;
 }
 
 export function Empty({ title, body, action, icon }: { title: string; body?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
@@ -198,19 +219,19 @@ export function Section({ title, description, children, actions }: { title: stri
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={clsx("inline-flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em]", className)}>
+    <span className={clsx("inline-flex items-center gap-2 text-[18px] display-soft", className)}>
       <LogoMark />
-      Crewvo
+      crewvo
     </span>
   );
 }
 
-/** Two overlapping cards: one round seat, one square seat. People and agents at one table. */
+/** A round seat and a square seat at one table: a person and an agent. */
 export function LogoMark({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden>
-      <circle cx="7" cy="10" r="5.5" fill="currentColor" />
-      <rect x="9.5" y="4.5" width="9" height="11" rx="2.5" fill="var(--accent)" />
+      <circle cx="6.5" cy="10" r="5" fill="currentColor" />
+      <rect x="10" y="5" width="9" height="10" rx="3" fill="var(--accent)" />
     </svg>
   );
 }

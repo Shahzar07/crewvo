@@ -82,7 +82,7 @@ export default async function ConnectionsPage({ params }: { params: Promise<{ sl
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {TOOLKITS.filter((t) => t.category === cat).map((t) => (
                   <Card key={t.slug} className="flex h-14 items-center gap-3 px-4">
-                    <Avatar name={t.name} kind="user" size={28} />
+                    <Avatar name={t.name} kind="app" size={28} />
                     <span className="flex-1 text-[14px]">{t.name}</span>
                     {mine.has(t.slug) ? (
                       <span className="flex items-center gap-2 text-[13px] text-text-2">

@@ -496,3 +496,9 @@ export async function nudgeAgent(workspaceId: string, roomId: string, agentId: s
   if (!room || !agent) return;
   void runAgent({ workspace: ctx.workspace, agent, room, actingUserId: ctx.user.id });
 }
+
+export async function markRoomRead(workspaceId: string, roomId: string) {
+  const ctx = await workspaceCtxById(workspaceId);
+  const { markRead } = await import("@/lib/room-list");
+  await markRead(roomId, ctx.user.id);
+}

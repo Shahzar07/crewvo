@@ -10,7 +10,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-[28px] leading-[34px] font-medium tracking-[-0.01em]">Start free</h1>
+        <h1 className="display-soft text-[32px] leading-[38px]">Start free</h1>
         <p className="text-text-2">No card. You bring your own model key, so the free plan stays free.</p>
       </div>
       <ActionForm action={signup} className="flex flex-col gap-4">

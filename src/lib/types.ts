@@ -22,7 +22,7 @@ export type MessageDTO = {
   approval?: ApprovalDTO;
 };
 
-export type AuthorDTO = { id: string; name: string; kind: "user" | "agent"; tone?: string; handle?: string; role?: string };
+export type AuthorDTO = { id: string; name: string; kind: "user" | "agent"; tone?: string; handle?: string; role?: string; seed?: string };
 
 export type CardDTO = {
   id: string;

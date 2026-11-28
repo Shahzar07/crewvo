@@ -4,6 +4,7 @@ import { getDb, schema } from "@/lib/db";
 import { canSeeRoom, workspaceCtx } from "@/lib/workspace";
 import { loadMessages } from "@/lib/room-data";
 import { KEEP_VERBATIM } from "@/lib/memory";
+import { markRead } from "@/lib/room-list";
 import { RoomView } from "@/components/room/room-view";
 import type { AuthorDTO, CardDTO } from "@/lib/types";
 
@@ -20,6 +21,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
   const room = await canSeeRoom(roomId, ctx.workspace.id, ctx.user.id);
   if (!room) notFound();
   const db = await getDb();
+  await markRead(room.id, ctx.user.id);
 
   const [messages, people, agents, roomMembers, cards, [{ unfolded }]] = await Promise.all([
     loadMessages(room.id),

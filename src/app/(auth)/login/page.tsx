@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-[28px] leading-[34px] font-medium tracking-[-0.01em]">Log in</h1>
+        <h1 className="display-soft text-[32px] leading-[38px]">Log in</h1>
         <p className="text-text-2">Your rooms and agents are where you left them.</p>
       </div>
       <ActionForm action={login} className="flex flex-col gap-4">
