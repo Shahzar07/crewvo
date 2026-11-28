@@ -35,10 +35,15 @@ function client(workspace: Workspace): Composio | null {
   return new Composio({ apiKey });
 }
 
-export async function startConnection(workspace: Workspace, userId: string, toolkit: string) {
+/**
+ * Starts a Connect Link for one member and one toolkit, through a Composio session for that member.
+ * Composio sends the person back to `callbackUrl` when they finish.
+ */
+export async function startConnection(workspace: Workspace, userId: string, toolkit: string, callbackUrl?: string) {
   const c = client(workspace);
   if (!c) throw new Error("Add a Composio key in Keys before connecting apps");
-  const req = await c.toolkits.authorize(externalUserId(workspace.id, userId), toolkit);
+  const session = await c.create(externalUserId(workspace.id, userId), { manageConnections: false });
+  const req = await session.authorize(toolkit, callbackUrl ? { callbackUrl } : undefined);
   return { externalId: req.id, redirectUrl: req.redirectUrl ?? null };
 }
 

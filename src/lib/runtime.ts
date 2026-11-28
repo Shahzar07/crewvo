@@ -4,8 +4,7 @@ import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import { newId, nextSeq } from "./ids";
 import { publish, publishWorkspace } from "./bus";
-import { languageModel, resolveKey } from "./models";
-import { costMicros } from "./catalog";
+import { checkManagedToolCall, recordModelUsage, recordToolCall, resolveModelAccess } from "./billing";
 import { executeTool, isOutbound, toolsForToolkit, type RawTool } from "./integrations";
 import { inspectCard, maybeFold, roomContext, searchMemory, unfoldCard } from "./memory";
 import { audit } from "./workspace";
@@ -234,19 +233,18 @@ async function buildTools(opts: {
             log.push({ tool: t.slug, ok: true, summary: "Saved as draft" });
             return { status: "draft_saved", approval_id: approvalId, note: "Nothing was sent. A person in the room must approve it." };
           }
+          const allowed = await checkManagedToolCall(workspace);
+          if (!allowed.ok) {
+            log.push({ tool: t.slug, ok: false, summary: "Tool call limit reached" });
+            return { error: allowed.message };
+          }
           const res = await executeTool(workspace, connection, t.slug, args).catch((err: Error) => ({
             ok: false,
             data: null,
             error: err.message,
           }));
           log.push({ tool: t.slug, ok: res.ok });
-          await db.insert(schema.usageEvents).values({
-            id: newId("use"),
-            workspaceId: workspace.id,
-            agentId: agent.id,
-            kind: "tool",
-            toolCalls: 1,
-          });
+          await recordToolCall(workspace, agent.id, t.slug);
           await audit(workspace.id, "agent", agent.id, "tool.executed", t.slug, { ok: res.ok });
           return res.ok ? untrusted(res.data) : { error: res.error ?? "Tool failed" };
         },
@@ -289,18 +287,17 @@ export async function runAgent(opts: {
   workflowRunId?: string;
 }) {
   const { workspace, agent, room, actingUserId } = opts;
-  const db = await getDb();
-  const resolved = await resolveKey(workspace, agent.modelKeyId);
-  if (!resolved) {
+  const access = await resolveModelAccess(workspace, agent);
+  if (access.mode === "blocked") {
     await postMessage({
       roomId: room.id,
       authorType: "agent",
       authorId: agent.id,
       kind: "notice",
-      body: "I need a model key before I can work. An admin can add one in Keys, then pick it in my settings.",
+      body: access.message,
       meta: { error: true },
     });
-    return { ok: false, text: "No model key" };
+    return { ok: false, text: access.message };
   }
 
   publish(room.id, { type: "typing", agentId: agent.id, name: agent.name, on: true });
@@ -322,9 +319,8 @@ export async function runAgent(opts: {
     }
     if (!history.length || history[0].role !== "user") history.unshift({ role: "user", content: "(Room opened.)" });
 
-    const model = languageModel(resolved.key, resolved.apiKey, agent.model);
     const result = await generateText({
-      model,
+      model: access.lm,
       system: systemPrompt(workspace, agent, room, cards, Object.keys(tools)),
       messages: history,
       tools,
@@ -333,16 +329,12 @@ export async function runAgent(opts: {
     });
 
     const usage = result.totalUsage;
-    await db.insert(schema.usageEvents).values({
-      id: newId("use"),
-      workspaceId: workspace.id,
+    await recordModelUsage({
+      ws: workspace,
       agentId: agent.id,
-      modelKeyId: resolved.key.id,
-      kind: "model",
-      model: agent.model,
+      access,
       inputTokens: usage.inputTokens ?? 0,
       outputTokens: usage.outputTokens ?? 0,
-      costMicros: costMicros(resolved.key.provider, agent.model, usage.inputTokens ?? 0, usage.outputTokens ?? 0),
     });
 
     const text = result.text.trim();
@@ -359,7 +351,7 @@ export async function runAgent(opts: {
         },
       });
     }
-    scheduleFold(workspace, room.id, resolved.key.id);
+    scheduleFold(workspace, room.id, access.mode === "byok" ? access.key.id : null);
     return { ok: true, text };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -401,10 +393,16 @@ export async function decideApproval(workspace: Workspace, approvalId: string, u
       status = "failed";
       result = { error: "The connection behind this draft was removed" };
     } else {
-      const res = await executeTool(workspace, connection, approval.tool, args).catch((err: Error) => ({ ok: false, data: null, error: err.message }));
-      status = res.ok ? "approved" : "failed";
-      result = res.ok ? { ok: true } : { error: res.error };
-      await db.insert(schema.usageEvents).values({ id: newId("use"), workspaceId: workspace.id, agentId: approval.agentId, kind: "tool", toolCalls: 1 });
+      const allowed = await checkManagedToolCall(workspace);
+      if (!allowed.ok) {
+        status = "failed";
+        result = { error: allowed.message };
+      } else {
+        const res = await executeTool(workspace, connection, approval.tool, args).catch((err: Error) => ({ ok: false, data: null, error: err.message }));
+        status = res.ok ? "approved" : "failed";
+        result = res.ok ? { ok: true } : { error: res.error };
+        await recordToolCall(workspace, approval.agentId, approval.tool);
+      }
     }
   }
 

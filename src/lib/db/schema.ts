@@ -8,6 +8,7 @@ import {
   primaryKey,
   index,
   bigint,
+  doublePrecision,
 } from "drizzle-orm/pg-core";
 
 const id = () => text("id").primaryKey();
@@ -16,8 +17,9 @@ const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull(
 export const users = pgTable("users", {
   id: id(),
   email: text("email").notNull().unique(),
+  clerkId: text("clerk_id").unique(),
   name: text("name").notNull(),
-  passwordHash: text("password_hash").notNull(),
+  passwordHash: text("password_hash"), // unused with Clerk; kept for self-hosters on the legacy path
   createdAt: createdAt(),
 });
 
@@ -36,6 +38,16 @@ export const workspaces = pgTable("workspaces", {
   wrappedDek: text("wrapped_dek").notNull(), // data key, wrapped by the master key
   composioKeyCipher: text("composio_key_cipher"), // BYO Composio key, encrypted with the data key
   composioKeyLast4: text("composio_key_last4"),
+  // Billing (Polar). The workspace id is the Polar external customer id.
+  polarCustomerId: text("polar_customer_id"),
+  subscriptionId: text("subscription_id"),
+  subscriptionStatus: text("subscription_status"), // active | trialing | past_due | canceled | revoked
+  periodStart: timestamp("period_start", { withTimezone: true }),
+  periodEnd: timestamp("period_end", { withTimezone: true }),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  paygEnabled: boolean("payg_enabled").notNull().default(false),
+  // Agency client workspaces bill to their agency's workspace.
+  parentWorkspaceId: text("parent_workspace_id"),
   createdAt: createdAt(),
 });
 
@@ -225,10 +237,15 @@ export const usageEvents = pgTable(
     inputTokens: integer("input_tokens").notNull().default(0),
     outputTokens: integer("output_tokens").notNull().default(0),
     toolCalls: integer("tool_calls").notNull().default(0),
-    costMicros: bigint("cost_micros", { mode: "number" }).notNull().default(0), // USD * 1e6
+    costMicros: bigint("cost_micros", { mode: "number" }).notNull().default(0), // USD * 1e6, provider list price
+    // Managed = paid for by Crewvo (managed model key or managed Composio key). Only managed usage is billed.
+    managed: boolean("managed").notNull().default(false),
+    credits: doublePrecision("credits").notNull().default(0), // AI credits (1 = $0.001), managed model calls only
+    billingWorkspaceId: text("billing_workspace_id"), // whose allowance this counts against
+    polarEventSent: boolean("polar_event_sent").notNull().default(false),
     createdAt: createdAt(),
   },
-  (t) => [index("usage_ws_time").on(t.workspaceId, t.createdAt)],
+  (t) => [index("usage_ws_time").on(t.workspaceId, t.createdAt), index("usage_billing_time").on(t.billingWorkspaceId, t.createdAt)],
 );
 
 export const auditLog = pgTable(

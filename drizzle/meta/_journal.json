@@ -8,6 +8,20 @@
       "when": 1795865251459,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795889304731,
+      "tag": "0001_clerk_and_billing",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795889740451,
+      "tag": "0002_enable_rls",
+      "breakpoints": true
     }
   ]
 }

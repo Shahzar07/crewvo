@@ -4,7 +4,7 @@ import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, or } from "drizzl
 import { getDb, schema } from "./db";
 import { newId } from "./ids";
 import { smallModelFor } from "./models";
-import { costMicros } from "./catalog";
+import { managedSmallModel, recordModelUsage } from "./billing";
 import type { MemoryCard, Message, Workspace } from "./db/schema";
 
 /**
@@ -31,25 +31,25 @@ function transcript(msgs: Message[], name: Named) {
 }
 
 async function summarize(workspace: Workspace, preferKeyId: string | null, text: string, kind: "messages" | "cards") {
-  const small = await smallModelFor(workspace, preferKeyId);
-  if (!small) return null;
+  // The workspace's own key first (never billed); on paid plans, Crewvo's managed small model (billed as AI credits).
+  const own = await smallModelFor(workspace, preferKeyId);
+  const managed = own ? null : await managedSmallModel(workspace);
+  const lm = own?.lm ?? managed?.lm;
+  if (!lm) return null;
   const res = await generateText({
-    model: small.lm,
+    model: lm,
     maxOutputTokens: CARD_TOKENS + 200,
     system:
       "You compress a team chat into a memory card that agents will read later. Keep names, decisions, numbers, dates, commitments, open questions and who owns what. Drop small talk. Never invent anything. Reply as:\nTITLE: <under 8 words>\n<summary as short bullet lines, at most 1,200 tokens>",
     prompt: kind === "messages" ? `Chat to fold:\n\n${text}` : `Memory cards to roll up into one:\n\n${text}`,
   });
-  const db = await getDb();
-  await db.insert(schema.usageEvents).values({
-    id: newId("use"),
-    workspaceId: workspace.id,
-    modelKeyId: small.key.id,
+  await recordModelUsage({
+    ws: workspace,
+    agentId: null,
     kind: "fold",
-    model: small.model,
+    access: own ? { mode: "byok", key: own.key, model: own.model } : { mode: "managed", providerId: managed!.providerId, model: managed!.model },
     inputTokens: res.usage.inputTokens ?? 0,
     outputTokens: res.usage.outputTokens ?? 0,
-    costMicros: costMicros(small.key.provider, small.model, res.usage.inputTokens ?? 0, res.usage.outputTokens ?? 0),
   });
   const [first, ...rest] = res.text.trim().split("\n");
   const title = first.replace(/^TITLE:\s*/i, "").trim().slice(0, 80) || "Earlier conversation";

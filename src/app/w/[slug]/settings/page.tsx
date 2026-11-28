@@ -133,7 +133,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
                   {current ? (
                     <span className="text-[13px] text-accent-ink">Current plan</span>
                   ) : p.price > 0 ? (
-                    <ButtonLink href="/#pricing" size="sm">
+                    <ButtonLink href={`/w/${slug}/billing`} size="sm">
                       See {p.name}
                     </ButtonLink>
                   ) : null}

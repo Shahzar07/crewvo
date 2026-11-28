@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Bot,
+  CreditCard,
   Gauge,
   Hash,
   House,
@@ -24,7 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { Avatar, LogoMark, cx } from "./ui";
-import { logout } from "@/app/(auth)/actions";
+import { SignOutButton } from "@clerk/nextjs";
 import { plan as planInfo } from "@/lib/catalog";
 import type { RoomListItem } from "@/lib/room-list";
 
@@ -86,6 +87,7 @@ function Rail({ base, pathname, pending, user, workspace }: Props & { base: stri
   ];
   const lower = [
     { href: `${base}/usage`, label: "Usage", icon: Gauge },
+    { href: `${base}/billing`, label: "Billing", icon: CreditCard },
     { href: `${base}/keys`, label: "Keys", icon: KeyRound },
     { href: `${base}/settings`, label: "Settings", icon: Settings },
   ];
@@ -118,12 +120,12 @@ function Rail({ base, pathname, pending, user, workspace }: Props & { base: stri
                 <p className="truncate text-[14px] font-medium">{user.name}</p>
                 <p className="truncate text-[12px] text-muted">{user.email}</p>
               </div>
-              <form action={logout}>
+              <SignOutButton redirectUrl="/">
                 <button className="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-[14px] text-text-2 hover:bg-raised hover:text-text">
                   <LogOut className="size-4" strokeWidth={1.5} />
                   Log out
                 </button>
-              </form>
+              </SignOutButton>
             </div>
           ) : null}
         </div>

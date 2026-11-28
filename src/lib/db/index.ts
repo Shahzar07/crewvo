@@ -15,7 +15,10 @@ async function connect(): Promise<DB> {
     const { Pool } = await import("pg");
     const { drizzle } = await import("drizzle-orm/node-postgres");
     const { migrate } = await import("drizzle-orm/node-postgres/migrator");
-    const db = drizzle(new Pool({ connectionString: url, max: 10 }), { schema });
+    // Hosted Postgres (Supabase, Neon, RDS) requires TLS; a local server usually does not.
+    const local = /@(localhost|127\.0\.0\.1|postgres)(:|\/)/.test(url) || url.includes("sslmode=disable");
+    const pool = new Pool({ connectionString: url, max: 10, ssl: local ? undefined : { rejectUnauthorized: false } });
+    const db = drizzle(pool, { schema });
     await migrate(db, { migrationsFolder });
     return db;
   }

@@ -16,6 +16,7 @@ import { PROVIDERS, TONES, plan as planInfo } from "@/lib/catalog";
 import { connectionStatus, startConnection } from "@/lib/integrations";
 import { nextRun, runWorkflow } from "@/lib/workflows";
 import { publishWorkspace } from "@/lib/bus";
+import { billingWorkspace, effectivePlanId } from "@/lib/billing";
 import type { FormState } from "@/components/forms";
 
 const str = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
@@ -173,7 +174,7 @@ function readAgent(data: FormData) {
 export async function createAgent(_: FormState, data: FormData): Promise<FormState> {
   const workspaceId = str(data, "workspaceId");
   const ctx = await workspaceCtxById(workspaceId);
-  const limit = planInfo(ctx.workspace.plan).agents;
+  const limit = planInfo(effectivePlanId(await billingWorkspace(ctx.workspace))).agents;
   if ((await agentCount(workspaceId)) >= limit) return { error: `Your plan holds ${limit} agents. Archive one or upgrade` };
   const parsed = readAgent(data);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
@@ -207,7 +208,7 @@ export async function updateAgent(_: FormState, data: FormData): Promise<FormSta
 
 export async function hireTemplate(workspaceId: string, templateId: string) {
   const ctx = await workspaceCtxById(workspaceId);
-  const limit = planInfo(ctx.workspace.plan).agents;
+  const limit = planInfo(effectivePlanId(await billingWorkspace(ctx.workspace))).agents;
   if ((await agentCount(workspaceId)) >= limit) throw new Error(`Your plan holds ${limit} agents`);
   const db = await getDb();
   const [key] = await db.select().from(schema.modelKeys).where(eq(schema.modelKeys.workspaceId, workspaceId)).limit(1);
@@ -309,10 +310,12 @@ export async function connectApp(workspaceId: string, toolkit: string) {
   const ctx = await workspaceCtxById(workspaceId);
   const slug = toolkit.toLowerCase().replace(/[^a-z0-9_]/g, "");
   if (!slug) throw new Error("Pick an app");
-  const { externalId, redirectUrl } = await startConnection(ctx.workspace, ctx.user.id, slug);
+  const connectionId = newId("con");
+  const callback = `${process.env.APP_URL ?? "http://localhost:3000"}/api/connections/callback?c=${connectionId}`;
+  const { externalId, redirectUrl } = await startConnection(ctx.workspace, ctx.user.id, slug, callback);
   const db = await getDb();
   await db.insert(schema.connections).values({
-    id: newId("con"),
+    id: connectionId,
     workspaceId,
     ownerUserId: ctx.user.id,
     toolkit: slug,
@@ -386,7 +389,7 @@ export async function createWorkflow(_: FormState, data: FormData): Promise<Form
   const ctx = await workspaceCtxById(workspaceId);
   const parsed = workflowInput.safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  if (ctx.workspace.plan === "free" && parsed.data.schedule !== "manual") {
+  if (effectivePlanId(await billingWorkspace(ctx.workspace)) === "free" && parsed.data.schedule !== "manual") {
     return { error: "Schedules start on the Starter plan. Save it as a manual workflow, or upgrade" };
   }
   const db = await getDb();

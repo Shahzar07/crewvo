@@ -12,7 +12,7 @@ export const metadata = { title: "Join a workspace" };
 async function accept(token: string) {
   "use server";
   const user = await currentUser();
-  if (!user) redirect(`/login?next=/invite/${token}`);
+  if (!user) redirect(`/login?redirect_url=/invite/${token}`);
   const db = await getDb();
   const [invite] = await db.select().from(schema.invites).where(and(eq(schema.invites.token, token), isNull(schema.invites.acceptedAt))).limit(1);
   if (!invite || invite.email !== user.email) redirect(`/invite/${token}`);
@@ -51,10 +51,10 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           {row.inviter} invited {row.invite.email}. Create an account with that email, or log in.
         </p>
         <div className="flex gap-2">
-          <ButtonLink href={`/signup?next=/invite/${token}`} variant="primary">
+          <ButtonLink href={`/signup?redirect_url=/invite/${token}`} variant="primary">
             Create account
           </ButtonLink>
-          <ButtonLink href={`/login?next=/invite/${token}`}>Log in</ButtonLink>
+          <ButtonLink href={`/login?redirect_url=/invite/${token}`}>Log in</ButtonLink>
         </div>
       </>
     );

@@ -4,6 +4,8 @@ import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/instrument-serif";
 import "./globals.css";
+import { ClerkProvider } from "@clerk/nextjs";
+import { clerkAppearance } from "@/components/clerk-theme";
 
 export const metadata: Metadata = {
   title: { default: "Crewvo", template: "%s · Crewvo" },
@@ -28,7 +30,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <ClerkProvider appearance={clerkAppearance} signInUrl="/login" signUpUrl="/signup" afterSignOutUrl="/">
+          {children}
+        </ClerkProvider>
+      </body>
     </html>
   );
 }

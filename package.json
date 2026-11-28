@@ -17,6 +17,7 @@
     "@ai-sdk/groq": "^2.0.66",
     "@ai-sdk/openai": "^2.0.145",
     "@ai-sdk/openai-compatible": "^1.0.65",
+    "@clerk/nextjs": "^6.39.9",
     "@composio/core": "^0.32.0",
     "@dicebear/collection": "^9.4.2",
     "@dicebear/core": "^9.4.3",

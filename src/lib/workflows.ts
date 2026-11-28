@@ -68,6 +68,8 @@ export async function runWorkflow(workflow: Workflow, trigger: "schedule" | "man
 }
 
 async function tick() {
+  // Retry any managed usage that has not reached Polar yet (each event is deduplicated by its id).
+  void import("./billing").then((b) => b.flushPolarEvents()).catch((e) => console.error("[billing] tick flush", e));
   const db = await getDb();
   const due = await db
     .select()
