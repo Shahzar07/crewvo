@@ -85,7 +85,7 @@ export function Field({ label, hint, children, htmlFor }: { label: string; hint?
 // ---------- Surfaces ----------
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={clsx("rounded-2xl border border-line-strong bg-card", className)} {...props} />;
+  return <div className={clsx("rounded-[20px] bg-card shadow-[0_0_0_0.5px_var(--line-strong),0_1px_3px_rgb(15_14_13/0.04)]", className)} {...props} />;
 }
 
 export function Meta({ className, ...props }: ComponentProps<"span">) {
@@ -188,7 +188,11 @@ export function PageHeader({ title, description, actions }: { title: string; des
 }
 
 export function Page({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={clsx("mx-auto flex w-full max-w-[1200px] flex-col gap-8 px-6 py-10 lg:px-10", className)}>{children}</div>;
+  return (
+    <div className="min-h-[calc(100dvh-56px)] bg-group lg:min-h-dvh">
+      <div className={clsx("mx-auto flex w-full max-w-[1200px] flex-col gap-8 px-6 py-10 lg:px-10", className)}>{children}</div>
+    </div>
+  );
 }
 
 export function Empty({ title, body, action, icon }: { title: string; body?: ReactNode; action?: ReactNode; icon?: ReactNode }) {

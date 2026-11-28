@@ -12,6 +12,7 @@
   --sidebar: #faf9f7;
   --rail: #f5f3f0;
   --card: #ffffff;
+  --group: #f4f3f0;
   --raised: #f4f2ef;
   --raised-2: #eae7e2;
   --text: #0f0e0d;
@@ -74,6 +75,7 @@
     --sidebar: #181716;
     --rail: #100f0e;
     --card: #1b1a18;
+    --group: #0f0e0d;
     --raised: #242220;
     --raised-2: #2e2b28;
     --text: #f1eee9;
@@ -121,6 +123,7 @@
   --sidebar: #181716;
   --rail: #100f0e;
   --card: #1b1a18;
+  --group: #0f0e0d;
   --raised: #242220;
   --raised-2: #2e2b28;
   --text: #f1eee9;
@@ -167,6 +170,7 @@
   --color-sidebar: var(--sidebar);
   --color-rail: var(--rail);
   --color-card: var(--card);
+  --color-group: var(--group);
   --color-raised: var(--raised);
   --color-raised-2: var(--raised-2);
   --color-text: var(--text);

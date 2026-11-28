@@ -251,6 +251,8 @@ function MessageRow({
 }) {
   const time = new Date(m.createdAt);
   if (m.kind === "notice" && m.authorType === "system") {
+    // Older builds posted a notice for each approval decision; the draft card shows it now.
+    if (m.meta.approvalId) return null;
     return (
       <div className="flex justify-center py-3">
         <span className="max-w-[80%] rounded-full bg-raised px-3 py-1 text-center text-[12px] leading-[18px] text-text-2">{m.body}</span>
@@ -286,7 +288,7 @@ function MessageRow({
           </div>
         ) : null}
         {m.kind === "draft" ? (
-          <DraftCard workspaceId={workspaceId} approval={m.approval} agentName={name} fallbackBody={m.body} />
+          <DraftCard workspaceId={workspaceId} approval={m.approval} agentName={name} agentTone={author?.tone} fallbackBody={m.body} />
         ) : failed && isAgent ? (
           <p className="max-w-[640px] rounded-2xl border border-dashed border-line-strong px-4 py-2.5 text-[14px] leading-[22px] text-text-2">{m.body}</p>
         ) : (

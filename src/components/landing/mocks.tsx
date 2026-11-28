@@ -1,5 +1,6 @@
-import { ArrowUp, AtSign, Bot, Check, Hash, House, Lock, MessagesSquare, PenLine, Plug, Search, Stamp, Workflow, X } from "lucide-react";
+import { ArrowUp, AtSign, Bot, Check, Hash, House, Lock, MessagesSquare, Plug, Search, Stamp, Workflow } from "lucide-react";
 import { Avatar, LogoMark, cx } from "../ui";
+import { AppIcon } from "../app-icon";
 
 /* Static, faithful pictures of the product with plausible data. Nothing here is interactive. */
 
@@ -40,59 +41,72 @@ export function Msg({
   );
 }
 
+/** Static version of the product's draft: the message preview, then the approval bar. */
 export function PaperDraft({
   from,
+  tone = "slate",
   to,
   subject,
   body,
-  channel = "Email",
+  app = "gmail",
+  action,
+  approvedBy,
   compact,
 }: {
   from: string;
+  tone?: string;
   to: string;
   subject?: string;
   body: string;
-  channel?: string;
+  app?: string;
+  action?: string;
+  approvedBy?: string;
   compact?: boolean;
+  channel?: string;
 }) {
   return (
-    <div className="w-full max-w-[460px] overflow-hidden rounded-xl paper shadow-md ring-1 ring-black/5">
-      <div className="h-1 bg-paper-head" />
-      <div className={cx("flex flex-col gap-2.5 px-4 pt-2.5", compact ? "pb-3" : "pb-3.5")}>
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] text-[#6b6458]">
-            Draft from {from} · {channel}
-          </span>
-          <span className="font-mono text-[10px] text-[#6b6458]">Waiting for approval</span>
+    <div className="flex w-full max-w-[480px] flex-col gap-2 text-left">
+      <div className="overflow-hidden rounded-[16px] border border-line-strong bg-card shadow-sm">
+        <div className="flex items-center gap-2 border-b border-line bg-raised/70 px-3.5 py-2">
+          <AppIcon app={app} size={20} />
+          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{subject ?? to}</span>
+          <span className="text-[12px] text-muted">{approvedBy ? "Sent" : "Draft"}</span>
         </div>
-        <dl className="grid grid-cols-[52px_minmax(0,1fr)] text-[12px] leading-5">
-          <dt className="text-[#6b6458]">To</dt>
-          <dd className="truncate">{to}</dd>
+        <div className="flex flex-col gap-2 px-3.5 py-3">
           {subject ? (
-            <>
-              <dt className="text-[#6b6458]">Subject</dt>
-              <dd className="truncate">{subject}</dd>
-            </>
+            <dl className="grid grid-cols-[40px_minmax(0,1fr)] text-[12px] leading-5">
+              <dt className="text-muted">To</dt>
+              <dd className="truncate">{to}</dd>
+            </dl>
           ) : null}
-        </dl>
-        <p className="ruled text-[13px] leading-6">{body}</p>
-        {!compact ? (
-          <div className="flex items-center gap-1.5 border-t border-black/10 pt-2.5">
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-[12px] font-medium text-on-accent">
-              <Check className="size-3.5" strokeWidth={1.75} />
-              Approve and send
-            </span>
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[12px] text-[#4a453d]">
-              <PenLine className="size-3.5" strokeWidth={1.5} />
-              Edit
-            </span>
-            <span className="ml-auto inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[12px] text-[#4a453d]">
-              <X className="size-3.5" strokeWidth={1.5} />
-              Discard
+          <p className="text-[13px] leading-[20px]">{body}</p>
+        </div>
+      </div>
+      {!compact ? (
+        <div className={cx("flex items-center gap-3 rounded-[16px] border px-3.5 py-2.5", approvedBy ? "border-line bg-raised/60" : "border-line-strong bg-[color:var(--cream)]")}>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-[13px] font-semibold">{action ?? `Send this reply to ${to}`}</span>
+            <span className="flex items-center gap-1.5 text-[11px] text-muted">
+              <Avatar name={from} kind="agent" tone={tone} size={14} />
+              Prepared by {from}
             </span>
           </div>
-        ) : null}
-      </div>
+          {approvedBy ? (
+            <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[color:var(--sage)] px-3 text-[12px] font-medium text-sage-ink">
+              <Check className="size-3.5" strokeWidth={2} />
+              Approved by {approvedBy}
+            </span>
+          ) : (
+            <span className="flex shrink-0 items-center gap-1">
+              <span className="px-2.5 text-[12px] font-medium text-text-2">Decline</span>
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-[12px] font-medium text-on-primary">
+                <Check className="size-3.5" strokeWidth={2} />
+                Approve
+              </span>
+            </span>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

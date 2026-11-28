@@ -5,6 +5,7 @@ import { getDb, schema } from "@/lib/db";
 import { workspaceCtx } from "@/lib/workspace";
 import { Avatar, Card, Empty, Meta, Page, PageHeader, Section, StatusDot, timeAgo } from "@/components/ui";
 import { DraftCard } from "@/components/room/draft-card";
+import { actionTitle } from "@/lib/approval-text";
 
 export const metadata = { title: "Approvals" };
 
@@ -53,6 +54,7 @@ export default async function ApprovalsPage({ params }: { params: Promise<{ slug
               <DraftCard
                 workspaceId={workspace.id}
                 agentName={agent}
+                agentTone={tone}
                 fallbackBody=""
                 approval={{ id: a.id, status: a.status, summary: a.summary, tool: a.tool, args: a.args, decidedAt: null }}
               />
@@ -70,7 +72,7 @@ export default async function ApprovalsPage({ params }: { params: Promise<{ slug
               <div key={a.id} className="flex items-center gap-3 px-4 py-3">
                 <Avatar name={agent} kind="agent" tone={tone} size={24} />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[14px]">{a.summary}</span>
+                  <span className="truncate text-[14px]">{actionTitle(a.tool, a.args)}</span>
                   <span className="text-[12px] text-muted">
                     #{room} · {decider ? `${a.status === "approved" ? "approved" : a.status === "rejected" ? "discarded" : "tried"} by ${decider}` : a.status}
                   </span>

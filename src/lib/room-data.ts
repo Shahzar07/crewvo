@@ -17,9 +17,13 @@ export async function loadMessages(roomId: string, opts: { after?: number; befor
 
   const approvalIds = rows.map((m) => m.meta.approvalId).filter((x): x is string => Boolean(x));
   const approvals = approvalIds.length
-    ? await db.select().from(schema.approvals).where(inArray(schema.approvals.id, approvalIds))
+    ? await db
+        .select({ a: schema.approvals, decider: schema.users.name })
+        .from(schema.approvals)
+        .leftJoin(schema.users, eq(schema.users.id, schema.approvals.decidedBy))
+        .where(inArray(schema.approvals.id, approvalIds))
     : [];
-  const byId = new Map(approvals.map((a) => [a.id, a]));
+  const byId = new Map(approvals.map((r) => [r.a.id, { ...r.a, decider: r.decider }]));
   rows = rows.filter(Boolean);
   return rows.map((m) => {
     const a = m.meta.approvalId ? byId.get(m.meta.approvalId) : undefined;
@@ -34,7 +38,16 @@ export async function loadMessages(roomId: string, opts: { after?: number; befor
       folded: Boolean(m.foldedInto),
       createdAt: m.createdAt.toISOString(),
       approval: a
-        ? { id: a.id, status: a.status, summary: a.summary, tool: a.tool, args: a.args, decidedAt: a.decidedAt?.toISOString() ?? null }
+        ? {
+            id: a.id,
+            status: a.status,
+            summary: a.summary,
+            tool: a.tool,
+            args: a.args,
+            decidedAt: a.decidedAt?.toISOString() ?? null,
+            decidedByName: a.decider ?? null,
+            error: (a.result as { error?: string } | null)?.error ?? null,
+          }
         : undefined,
     };
   });

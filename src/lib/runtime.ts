@@ -5,10 +5,11 @@ import { getDb, schema } from "./db";
 import { newId, nextSeq } from "./ids";
 import { publish, publishWorkspace } from "./bus";
 import { languageModel, resolveKey } from "./models";
-import { costMicros, toolkitName } from "./catalog";
+import { costMicros } from "./catalog";
 import { executeTool, isOutbound, toolsForToolkit, type RawTool } from "./integrations";
 import { inspectCard, maybeFold, roomContext, searchMemory, unfoldCard } from "./memory";
 import { audit } from "./workspace";
+import { actionTitle } from "./approval-text";
 import type { Agent, Connection, Message, MessageMeta, Room, Workspace } from "./db/schema";
 
 // ---------- messages ----------
@@ -134,19 +135,6 @@ function untrusted(data: unknown) {
   };
 }
 
-function describeAction(slug: string, toolkit: string, args: Record<string, unknown>) {
-  const verb = slug
-    .replace(new RegExp(`^${toolkit}_`, "i"), "")
-    .toLowerCase()
-    .replace(/_/g, " ");
-  const to = (args.recipient_email ?? args.to ?? args.email ?? args.channel ?? args.phone_number ?? "") as string;
-  const subject = (args.subject ?? args.title ?? args.summary ?? "") as string;
-  const parts = [`${toolkitName(toolkit)}: ${verb}`];
-  if (to) parts.push(`to ${Array.isArray(to) ? to.join(", ") : to}`);
-  if (subject) parts.push(`“${subject}”`);
-  return parts.join(" ");
-}
-
 function draftBody(args: Record<string, unknown>) {
   const body = args.body ?? args.text ?? args.message ?? args.content ?? args.description ?? "";
   return typeof body === "string" ? body : JSON.stringify(body, null, 2);
@@ -222,7 +210,7 @@ async function buildTools(opts: {
         execute: async (args: Record<string, unknown>) => {
           if (outbound) {
             const approvalId = newId("apv");
-            const summary = describeAction(t.slug, t.toolkit, args);
+            const summary = actionTitle(t.slug, args);
             await db.insert(schema.approvals).values({
               id: approvalId,
               workspaceId: workspace.id,
@@ -430,14 +418,7 @@ export async function decideApproval(workspace: Workspace, approvalId: string, u
   publish(approval.roomId, { type: "approval", id: approval.id, status });
   publishWorkspace(workspace.id, { type: "approvals" });
 
-  const [user] = await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
-  const who = user?.name ?? "Someone";
-  const note =
-    status === "approved"
-      ? `${who} approved and sent: ${approval.summary}`
-      : status === "rejected"
-        ? `${who} discarded the draft: ${approval.summary}`
-        : `Sending failed: ${approval.summary}. ${(result as { error?: string })?.error ?? ""}`.trim();
-  await postMessage({ roomId: approval.roomId, authorType: "system", authorId: null, kind: "notice", body: note, meta: { approvalId: approval.id } });
+  // The draft card in the room shows the decision itself (who approved or declined, and when),
+  // so no separate notice is posted. The audit log keeps the record.
   return updated;
 }

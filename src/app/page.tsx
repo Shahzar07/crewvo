@@ -17,29 +17,39 @@ export default async function Landing() {
       <div className="relative z-10 overflow-x-clip">
         <Nav signedIn={Boolean(user)} />
 
-        {/* Hero */}
-        <section className="mx-auto max-w-[1280px] px-6 pt-16 sm:pt-24">
-          <h1 className="display text-[clamp(44px,5.6vw,84px)] leading-[0.98] text-balance rise">
-            Your team and its agents,
-            <br className="hidden lg:block" /> <span className="text-[color:var(--muted)]">working in the same rooms.</span>
-          </h1>
-          <div className="mt-10 grid items-end gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="flex flex-col gap-4 rise" style={{ animationDelay: "80ms" }}>
-              <p className="max-w-[46ch] text-[18px] leading-[28px] text-text-2">
-                A shared workspace where people and AI agents see the same threads, keep the same memory and use the same apps.{" "}
-                <span className="text-text">Agents draft, people approve.</span>
+        {/* Hero: the studio illustration runs edge to edge under the nav, then the words sit on cream */}
+        <section className="relative -mt-16">
+          <div className="relative h-[clamp(300px,44vw,640px)] w-full overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hero-studio.webp"
+              srcSet="/hero-studio-1200.webp 1200w, /hero-studio.webp 2400w"
+              sizes="100vw"
+              alt="A cutaway of a sunlit timber studio where a team works together: people at shared tables, one pinning index cards to a wall, others talking over coffee"
+              className="absolute inset-0 size-full object-cover object-[50%_65%]"
+              fetchPriority="high"
+            />
+            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[color:var(--cream)]" aria-hidden />
+          </div>
+          <div className="mx-auto -mt-4 grid max-w-[1280px] items-end gap-10 px-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <h1 className="display text-[clamp(46px,6vw,88px)] leading-[0.96] rise">
+              <span className="block whitespace-nowrap">Where teams</span>
+              <span className="block whitespace-nowrap">and agents work.</span>
+            </h1>
+            <div className="flex flex-col gap-6 pb-2 rise" style={{ animationDelay: "80ms" }}>
+              <p className="text-[18px] leading-[28px] text-text-2">
+                One workspace for your people and their AI agents: shared rooms, shared memory, the same apps. <span className="text-text">Agents draft, people approve.</span>
               </p>
-              <p className="font-mono text-[12px] text-muted">Your own model keys · no card · open source</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 rise" style={{ animationDelay: "120ms" }}>
-              <AvatarPill />
-              <ButtonLink href={start} variant="primary" size="lg">
-                {user ? "Open Crewvo" : "Start free"}
-              </ButtonLink>
+              <div className="flex flex-wrap items-center gap-3">
+                <AvatarPill />
+                <ButtonLink href={start} variant="primary" size="lg">
+                  {user ? "Open Crewvo" : "Start free"}
+                </ButtonLink>
+              </div>
             </div>
           </div>
         </section>
-        <section className="mx-auto mt-16 max-w-[1320px] px-4 sm:px-6">
+        <section className="mx-auto mt-20 max-w-[1320px] px-4 sm:px-6">
           <div className="rise" style={{ animationDelay: "160ms" }}>
             <AppWindow />
           </div>
@@ -80,7 +90,7 @@ export default async function Landing() {
             <Tile tone="clay" label="Drafts by default" title="Nothing leaves without a person" body="Emails, WhatsApp replies, posts, invites and deletions land as drafts. Anyone in the room edits, approves or discards.">
               <div className="flex justify-center py-4">
                 <div className="w-full max-w-[340px] -rotate-2">
-                  <PaperDraft compact from="Sami" channel="WhatsApp" to="+971 50 418 2290" body="Jee, aap ka order kal dispatch ho jaye ga. Tracking number shaam tak bhej dein ge." />
+                  <PaperDraft compact from="Sami" tone="teal" app="whatsapp" to="+971 50 418 2290" body="Jee, aap ka order kal dispatch ho jaye ga. Tracking number shaam tak bhej dein ge." />
                 </div>
               </div>
             </Tile>
@@ -118,7 +128,7 @@ export default async function Landing() {
                   Checked the October card in memory: 30-day terms. Draft below.
                 </Msg>
                 <div className="pl-10">
-                  <PaperDraft from="Iris" to="procurement@almasa.ae" subject="Re: Order 2231" body="Hi Khalid, 40 units leave Karachi on the 6th and reach Jebel Ali by the 12th." />
+                  <PaperDraft from="Iris" approvedBy="Farah" action="Send dispatch dates to Al Masa" to="procurement@almasa.ae" subject="Re: Order 2231" body="Hi Khalid, 40 units leave Karachi on the 6th and reach Jebel Ali by the 12th." />
                 </div>
               </RoomFrame>
             </UseCase>
@@ -141,7 +151,7 @@ export default async function Landing() {
                   14 customers answered today. One asks about a refund on a damaged roll; refunds need a person, so I drafted it.
                 </Msg>
                 <div className="pl-10">
-                  <PaperDraft from="Sami" channel="WhatsApp" to="+92 300 214 7781" body="Assalam o alaikum Bilqees ji, the damaged roll will be replaced free. Our rider will collect it on Thursday." />
+                  <PaperDraft from="Sami" tone="teal" app="whatsapp" action="Reply to Bilqees about the damaged roll" to="+92 300 214 7781" body="Assalam o alaikum Bilqees ji, the damaged roll will be replaced free. Our rider will collect it on Thursday." />
                 </div>
               </RoomFrame>
             </UseCase>
@@ -379,7 +389,7 @@ export default async function Landing() {
 
 function Nav({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-cream/80 backdrop-blur-md">
+    <header className="sticky top-0 z-30 bg-[color:var(--cream)]/55 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-10 px-6">
         <Link href="/" aria-label="Crewvo home">
           <Logo />
@@ -425,7 +435,7 @@ function AvatarPill() {
           <Avatar name={n} kind={k} tone={t} size={36} />
         </span>
       ))}
-      <span className="px-3 text-[13px] text-text-2">2 people, 3 agents</span>
+      <span className="-ml-2 flex size-9 items-center justify-center rounded-full border border-dashed border-line-strong bg-card text-[16px] text-muted">+</span>
     </span>
   );
 }

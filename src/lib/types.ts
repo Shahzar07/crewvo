@@ -7,6 +7,8 @@ export type ApprovalDTO = {
   tool: string;
   args: Record<string, unknown>;
   decidedAt: string | null;
+  decidedByName?: string | null;
+  error?: string | null;
 };
 
 export type MessageDTO = {
