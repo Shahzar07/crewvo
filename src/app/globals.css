@@ -367,3 +367,31 @@
     animation: none;
   }
 }
+
+/* Auth scene: activity chips drift in, hold, and fade, one after another, on a loop. */
+.auth-chip {
+  opacity: 0;
+  animation: auth-chip 8.8s var(--ease-out) infinite;
+}
+@keyframes auth-chip {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  6%,
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  38%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-chip {
+    animation: none;
+    opacity: 1;
+  }
+}

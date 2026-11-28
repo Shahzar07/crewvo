@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb, schema } from "./db";
-import { handleFrom, newId, slugify } from "./ids";
+import { handleFrom, newId, slugify, token } from "./ids";
 import { encryptSecret, last4, newWrappedDek } from "./vault";
 import { provider as providerInfo } from "./catalog";
 import { template } from "./templates";
@@ -76,7 +76,17 @@ export async function createAgentFromTemplate(workspace: Workspace, userId: stri
   return agent;
 }
 
-export async function createWorkspace(userId: string, input: { name: string; templates: string[]; key?: { provider: string; secret: string } | null }) {
+export async function createWorkspace(
+  userId: string,
+  input: {
+    name: string;
+    templates: string[]; // the first one leads (Head of Agents)
+    leadName?: string;
+    key?: { provider: string; secret: string } | null;
+    invites?: string[];
+    ownerName?: string;
+  },
+) {
   const db = await getDb();
   const [workspace] = await db
     .insert(schema.workspaces)
@@ -109,14 +119,46 @@ export async function createWorkspace(userId: string, input: { name: string; tem
     }
   }
 
-  await postMessage({
-    roomId: general.id,
-    authorType: "system",
-    authorId: null,
-    kind: "notice",
-    body: agents.length
-      ? `${agents.map((a) => a.name).join(", ")} joined the room. Mention one with @${agents[0].handle} to give them work.`
-      : "This is your first room. Hire an agent from Agents to get started.",
-  });
+  // The lead agent can be renamed during onboarding; its @handle follows the new name.
+  const lead = agents[0];
+  if (lead && input.leadName?.trim() && input.leadName.trim() !== lead.name) {
+    const name = input.leadName.trim().slice(0, 40);
+    const taken = new Set(agents.slice(1).map((a) => a.handle));
+    let handle = handleFrom(name);
+    for (let i = 2; taken.has(handle); i++) handle = `${handleFrom(name)}${i}`;
+    await db.update(schema.agents).set({ name, handle }).where(eq(schema.agents.id, lead.id));
+    lead.name = name;
+    lead.handle = handle;
+  }
+  if (lead) {
+    await db.update(schema.agents).set({ role: `Head of Agents · ${lead.role}` }).where(eq(schema.agents.id, lead.id));
+  }
+
+  const invited = [];
+  for (const email of (input.invites ?? []).map((e) => e.trim().toLowerCase()).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).slice(0, 20)) {
+    await db.insert(schema.invites).values({ id: newId("inv"), workspaceId: workspace.id, email, role: "member", token: token(24), invitedBy: userId });
+    invited.push(email);
+  }
+
+  const first = (input.ownerName ?? "").split(" ")[0];
+  const others = agents.slice(1).map((a) => a.name);
+  await postMessage(
+    lead
+      ? {
+          roomId: general.id,
+          authorType: "agent",
+          authorId: lead.id,
+          body: [
+            `Hi${first ? ` ${first}` : ""}, I'm ${lead.name}, the Head of Agents for ${workspace.name}.`,
+            others.length ? `${others.join(" and ")} ${others.length > 1 ? "are" : "is"} here with me.` : "",
+            `Mention @${lead.handle} with anything you need done and I'll take it or hand it to the right agent. Anything that leaves the workspace comes back to you as a draft first.`,
+            keyId ? "" : "One thing before we start: add a model key in Keys so we can work.",
+            invited.length ? `I've saved invites for ${invited.join(", ")}. Their links are in Settings.` : "",
+          ]
+            .filter(Boolean)
+            .join("\n\n"),
+        }
+      : { roomId: general.id, authorType: "system", authorId: null, kind: "notice", body: "This is your first room. Hire an agent from Agents to get started." },
+  );
   return { workspace, general };
 }
