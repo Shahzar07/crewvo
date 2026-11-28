@@ -1,0 +1,290 @@
+@import "tailwindcss";
+
+/*
+  Crewvo tokens.
+  World: a shared office table, index cards and a ledger.
+  Neutrals are a near-grey graphite with a trace of warmth; one ledger-green accent.
+  Richness lives in the draft card (index-card paper) and memory cards, not the chrome.
+*/
+
+:root {
+  --bg: #f8f7f5;
+  --sidebar: #f2f1ee;
+  --card: #ffffff;
+  --raised: #efeeea;
+  --raised-2: #e7e5e0;
+  --text: #1c1b19;
+  --text-2: #55524d;
+  --muted: #75716a;
+  --line: rgb(28 27 25 / 0.09);
+  --line-strong: rgb(28 27 25 / 0.16);
+  --accent: #1f6f52;
+  --accent-hover: #195d44;
+  --accent-ink: #1a6148;
+  --accent-soft: rgb(31 111 82 / 0.09);
+  --chart: #17805a;
+  --grid: rgb(28 27 25 / 0.07);
+  --on-accent: #ffffff;
+  --primary: #1c1b19;
+  --primary-hover: #33312d;
+  --on-primary: #fbfaf8;
+  --positive: #16803c;
+  --negative: #c42b2b;
+  --warning: #9a6a00;
+  --focus: rgb(31 111 82 / 0.45);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 24px 64px rgb(28 27 25 / 0.12), 0 2px 6px rgb(28 27 25 / 0.06);
+
+  /* index-card paper */
+  --paper: #fcfaf4;
+  --paper-rule: rgb(84 120 170 / 0.16);
+  --paper-head: #d2645a;
+  --paper-ink: #24221e;
+
+  /* avatar tones (agents) */
+  --tone-sage: #5f7d63;
+  --tone-clay: #a5634a;
+  --tone-slate: #56677d;
+  --tone-ochre: #a07a2c;
+  --tone-plum: #7c5a78;
+  --tone-teal: #3f7a7a;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141413;
+    --sidebar: #0f0f0e;
+    --card: #1a1a18;
+    --raised: #232321;
+    --raised-2: #2c2c29;
+    --text: #edece8;
+    --text-2: #a5a39d;
+    --muted: #8a8780;
+    --line: rgb(237 236 232 / 0.08);
+    --line-strong: rgb(237 236 232 / 0.14);
+    --accent: #5fbf94;
+    --accent-hover: #74cba3;
+    --accent-ink: #6fcaa0;
+    --accent-soft: rgb(95 191 148 / 0.1);
+    --chart: #4fb085;
+    --grid: rgb(237 236 232 / 0.07);
+    --on-accent: #0d1f17;
+    --primary: #edece8;
+    --primary-hover: #ffffff;
+    --on-primary: #161614;
+    --positive: #4cc38a;
+    --negative: #e5484d;
+    --warning: #d6a548;
+    --focus: rgb(95 191 148 / 0.5);
+    --shadow-sm: none;
+    --shadow-md: 0 8px 24px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 24px 64px rgb(0 0 0 / 0.45);
+    --paper: #efe9dc;
+    --paper-rule: rgb(84 120 170 / 0.2);
+    --paper-head: #c65b51;
+    --paper-ink: #22201c;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #141413;
+  --sidebar: #0f0f0e;
+  --card: #1a1a18;
+  --raised: #232321;
+  --raised-2: #2c2c29;
+  --text: #edece8;
+  --text-2: #a5a39d;
+  --muted: #8a8780;
+  --line: rgb(237 236 232 / 0.08);
+  --line-strong: rgb(237 236 232 / 0.14);
+  --accent: #5fbf94;
+  --accent-hover: #74cba3;
+  --accent-ink: #6fcaa0;
+  --accent-soft: rgb(95 191 148 / 0.1);
+  --chart: #4fb085;
+  --grid: rgb(237 236 232 / 0.07);
+  --on-accent: #0d1f17;
+  --primary: #edece8;
+  --primary-hover: #ffffff;
+  --on-primary: #161614;
+  --positive: #4cc38a;
+  --negative: #e5484d;
+  --warning: #d6a548;
+  --focus: rgb(95 191 148 / 0.5);
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 24px 64px rgb(0 0 0 / 0.45);
+  --paper: #efe9dc;
+  --paper-rule: rgb(84 120 170 / 0.2);
+  --paper-head: #c65b51;
+  --paper-ink: #22201c;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-raised-2: var(--raised-2);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-chart: var(--chart);
+  --color-on-accent: var(--on-accent);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-head: var(--paper-head);
+
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-quiet {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .rise {
+    animation: rise 400ms var(--ease-out) both;
+  }
+  .paper {
+    background-color: var(--paper);
+    color: var(--paper-ink);
+  }
+  /* Ruled lines that sit under each 24px line of text, like an index card. */
+  .ruled {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 23px,
+      var(--paper-rule) 23px,
+      var(--paper-rule) 24px
+    );
+    color: var(--paper-ink);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+/* Landing pages may lean further into the world: warm paper neutrals in light mode. */
+.landing {
+  --bg: #f7f4ee;
+  --sidebar: #efe9df;
+  --card: #fdfbf7;
+  --raised: #efe9df;
+  --raised-2: #e4dccf;
+  --text: #1f1b16;
+  --text-2: #5e554a;
+  --muted: #7b7266;
+  --line: rgb(31 27 22 / 0.09);
+  --line-strong: rgb(31 27 22 / 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .landing {
+    --bg: #161513;
+    --sidebar: #12110f;
+    --card: #1c1a18;
+    --raised: #262421;
+    --raised-2: #2f2c28;
+    --text: #efe9de;
+    --text-2: #aaa398;
+    --muted: #8a847a;
+    --line: rgb(239 233 222 / 0.08);
+    --line-strong: rgb(239 233 222 / 0.14);
+  }
+}
+:root[data-theme="dark"] .landing {
+  --bg: #161513;
+  --sidebar: #12110f;
+  --card: #1c1a18;
+  --raised: #262421;
+  --raised-2: #2f2c28;
+  --text: #efe9de;
+  --text-2: #aaa398;
+  --muted: #8a847a;
+  --line: rgb(239 233 222 / 0.08);
+  --line-strong: rgb(239 233 222 / 0.14);
+}
