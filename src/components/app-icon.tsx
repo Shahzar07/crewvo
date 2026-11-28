@@ -1,52 +1,70 @@
 import { toolkitName } from "@/lib/catalog";
+import { BRAND_ICONS } from "@/lib/brand-icons";
 
-/** App tiles in the style of iOS icons: the app's own colour, a rounded square, one glyph. */
-const APPS: Record<string, { bg: string; fg?: string; glyph?: string }> = {
-  gmail: { bg: "#EA4335", glyph: "M" },
-  outlook: { bg: "#0F6CBD", glyph: "O" },
-  googlecalendar: { bg: "#1A73E8", glyph: "31" },
-  googledrive: { bg: "#1FA463", glyph: "D" },
-  googlesheets: { bg: "#188038", glyph: "S" },
-  notion: { bg: "#191919", glyph: "N" },
-  slack: { bg: "#4A154B", glyph: "#" },
-  whatsapp: { bg: "#25D366", glyph: "W" },
-  telegram: { bg: "#229ED9", glyph: "T" },
-  hubspot: { bg: "#FF7A59", glyph: "H" },
-  salesforce: { bg: "#00A1E0", glyph: "S" },
-  linear: { bg: "#5E6AD2", glyph: "L" },
-  github: { bg: "#24292F", glyph: "G" },
-  calendly: { bg: "#006BFF", glyph: "C" },
-  stripe: { bg: "#635BFF", glyph: "S" },
-  quickbooks: { bg: "#2CA01C", glyph: "qb" },
-  linkedin: { bg: "#0A66C2", glyph: "in" },
-  twitter: { bg: "#111111", glyph: "X" },
+/**
+ * App tiles in the manner of iOS icons: a white rounded square with the app's own mark in
+ * its own colour. Brands that are not in simple-icons get their initial in their colour.
+ */
+const FALLBACK: Record<string, { hex: string; glyph: string }> = {
+  outlook: { hex: "0F6CBD", glyph: "O" },
+  slack: { hex: "611F69", glyph: "#" },
+  salesforce: { hex: "00A1E0", glyph: "S" },
+  linkedin: { hex: "0A66C2", glyph: "in" },
+  openai: { hex: "0F0E0D", glyph: "AI" },
+  groq: { hex: "F55036", glyph: "g" },
 };
 
+// Very dark marks read as black on white; keep them but soften pure black slightly.
+const ink = (hex: string) => (hex === "000000" || hex === "181717" || hex === "191919" ? "#1c1b19" : `#${hex}`);
+
 export function toolkitFromTool(tool: string) {
-  const prefix = tool.split("_")[0]?.toLowerCase() ?? "";
-  if (prefix === "google") return tool.toLowerCase().split("_").slice(0, 2).join("");
-  return prefix;
+  const parts = tool.toLowerCase().split("_");
+  if (parts[0] === "google" && parts[1]) return `google${parts[1]}`;
+  return parts[0] ?? "";
 }
 
-export function AppIcon({ app, size = 24 }: { app: string; size?: number }) {
-  const a = APPS[app] ?? { bg: "#8c847a", glyph: toolkitName(app).charAt(0).toUpperCase() };
-  const glyph = a.glyph ?? toolkitName(app).charAt(0);
+export function AppIcon({ app, size = 24, className }: { app: string; size?: number; className?: string }) {
+  const icon = BRAND_ICONS[app];
+  const fb = FALLBACK[app] ?? { hex: "8C847A", glyph: toolkitName(app).charAt(0).toUpperCase() };
+  const radius = Math.round(size * 0.28);
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center font-semibold text-white select-none"
+      className={`inline-flex shrink-0 items-center justify-center bg-white select-none ${className ?? ""}`}
       style={{
         width: size,
         height: size,
-        borderRadius: Math.round(size * 0.26),
-        background: `linear-gradient(180deg, color-mix(in srgb, ${a.bg} 88%, white), ${a.bg})`,
-        color: a.fg ?? "#fff",
-        fontSize: Math.round(size * (glyph.length > 1 ? 0.4 : 0.5)),
-        letterSpacing: glyph.length > 1 ? "-0.04em" : 0,
-        boxShadow: "inset 0 0 0 0.5px rgb(0 0 0 / 0.12)",
+        borderRadius: radius,
+        boxShadow: "0 0 0 0.5px rgb(15 14 13 / 0.12), 0 1px 2px rgb(15 14 13 / 0.08)",
       }}
     >
-      {glyph}
+      {icon ? (
+        <svg viewBox="0 0 24 24" width={Math.round(size * 0.58)} height={Math.round(size * 0.58)} fill={ink(icon.hex)} role="img">
+          <path d={icon.path} />
+        </svg>
+      ) : (
+        <span
+          className="font-bold"
+          style={{ color: `#${fb.hex}`, fontSize: Math.round(size * (fb.glyph.length > 1 ? 0.4 : 0.52)), letterSpacing: fb.glyph.length > 1 ? "-0.04em" : 0 }}
+        >
+          {fb.glyph}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** A short row of overlapping app tiles, e.g. the apps an agent may use. */
+export function AppStack({ apps, size = 20, max = 5 }: { apps: string[]; size?: number; max?: number }) {
+  const shown = apps.slice(0, max);
+  return (
+    <span className="inline-flex items-center" title={apps.map(toolkitName).join(", ")}>
+      {shown.map((a, i) => (
+        <span key={a} className="rounded-[7px] ring-2 ring-[color:var(--card)]" style={{ marginLeft: i ? -Math.round(size * 0.22) : 0, zIndex: shown.length - i }}>
+          <AppIcon app={a} size={size} />
+        </span>
+      ))}
+      {apps.length > max ? <span className="ml-1.5 font-mono text-[11px] text-muted">+{apps.length - max}</span> : null}
     </span>
   );
 }

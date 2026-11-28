@@ -7,6 +7,7 @@ import { TOOLKITS, toolkitName } from "@/lib/catalog";
 import { Avatar, Card, Meta, Page, PageHeader, Section, StatusDot, timeAgo } from "@/components/ui";
 import { Submit } from "@/components/forms";
 import { ConnectionRow, CustomToolkit } from "./client";
+import { AppIcon } from "@/components/app-icon";
 import { connectApp, refreshConnections } from "../../actions";
 
 export const metadata = { title: "Apps" };
@@ -63,6 +64,7 @@ export default async function ConnectionsPage({ params }: { params: Promise<{ sl
                 workspaceId={workspace.id}
                 id={c.id}
                 name={toolkitName(c.toolkit)}
+                app={c.toolkit}
                 status={c.status}
                 access={c.access}
                 owner={c.ownerUserId === user.id ? "You" : owner}
@@ -82,7 +84,7 @@ export default async function ConnectionsPage({ params }: { params: Promise<{ sl
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {TOOLKITS.filter((t) => t.category === cat).map((t) => (
                   <Card key={t.slug} className="flex h-14 items-center gap-3 px-4">
-                    <Avatar name={t.name} kind="app" size={28} />
+                    <AppIcon app={t.slug} size={36} />
                     <span className="flex-1 text-[14px]">{t.name}</span>
                     {mine.has(t.slug) ? (
                       <span className="flex items-center gap-2 text-[13px] text-text-2">

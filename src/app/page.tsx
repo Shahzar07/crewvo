@@ -4,6 +4,7 @@ import { currentUser } from "@/lib/auth";
 import { PLANS, PROVIDERS, TOOLKITS } from "@/lib/catalog";
 import { TEMPLATES } from "@/lib/templates";
 import { Avatar, ButtonLink, Logo, cx } from "@/components/ui";
+import { AppIcon } from "@/components/app-icon";
 import { AppWindow, InvoiceTable, MemoryStack, Msg, PaperDraft, RoomFrame } from "@/components/landing/mocks";
 
 const REPO = "https://github.com/shahzar07/crewvo";
@@ -17,39 +18,46 @@ export default async function Landing() {
       <div className="relative z-10 overflow-x-clip">
         <Nav signedIn={Boolean(user)} />
 
-        {/* Hero: the studio illustration runs edge to edge under the nav, then the words sit on cream */}
-        <section className="relative -mt-16">
-          <div className="relative h-[clamp(300px,44vw,640px)] w-full overflow-hidden">
+        {/* Hero: one scene. People and their agents at one long table, the words in the calm sky above it. */}
+        <section className="relative -mt-16 bg-[#acb2c9]">
+          <div className="relative h-[clamp(620px,62vw,900px)] w-full overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/hero-studio.webp"
-              srcSet="/hero-studio-1200.webp 1200w, /hero-studio.webp 2400w"
+              src="/hero-table.webp"
+              srcSet="/hero-table-1200.webp 1200w, /hero-table.webp 2400w"
               sizes="100vw"
-              alt="A cutaway of a sunlit timber studio where a team works together: people at shared tables, one pinning index cards to a wall, others talking over coffee"
-              className="absolute inset-0 size-full object-cover object-[50%_65%]"
+              alt="A long white table across a salt flat at sunrise, where people work side by side with smooth sculpted figures standing in for their AI agents"
+              className="absolute inset-0 size-full object-cover object-[30%_100%]"
               fetchPriority="high"
             />
-            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[color:var(--cream)]" aria-hidden />
-          </div>
-          <div className="mx-auto -mt-4 grid max-w-[1280px] items-end gap-10 px-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-            <h1 className="display text-[clamp(46px,6vw,88px)] leading-[0.96] rise">
-              <span className="block whitespace-nowrap">Where teams</span>
-              <span className="block whitespace-nowrap">and agents work.</span>
-            </h1>
-            <div className="flex flex-col gap-6 pb-2 rise" style={{ animationDelay: "80ms" }}>
-              <p className="text-[18px] leading-[28px] text-text-2">
-                One workspace for your people and their AI agents: shared rooms, shared memory, the same apps. <span className="text-text">Agents draft, people approve.</span>
+            <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#acb2c9] to-transparent" aria-hidden />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[color:var(--cream)]" aria-hidden />
+
+            <div className="relative mx-auto flex max-w-[1280px] flex-col items-center px-6 pt-32 text-center sm:pt-36">
+              <p className="rise mb-5 inline-flex items-center gap-2 rounded-full bg-white/45 px-3 py-1 text-[12px] font-medium text-[#3a3548] ring-1 ring-white/60 backdrop-blur-md">
+                <span className="size-1.5 rounded-full bg-accent" />
+                Open source · bring your own keys · free
               </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <AvatarPill />
+              <h1 className="rise font-serif text-[clamp(44px,5.2vw,74px)] leading-[1.02] tracking-[-0.01em] text-[#1d1a26]" style={{ animationDelay: "60ms" }}>
+                Your team and its agents,
+                <br />
+                <em className="text-[#4a4560]">at one table.</em>
+              </h1>
+              <p className="rise mt-5 max-w-[40ch] text-[17px] leading-[27px] text-[#3a3548]" style={{ animationDelay: "120ms" }}>
+                One workspace where people and AI agents share rooms, memory and apps. Agents draft, people approve.
+              </p>
+              <div className="rise mt-8 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: "180ms" }}>
                 <ButtonLink href={start} variant="primary" size="lg">
                   {user ? "Open Crewvo" : "Start free"}
+                </ButtonLink>
+                <ButtonLink href={REPO} variant="secondary" size="lg" className="border-white/60 bg-white/50 backdrop-blur-md hover:bg-white/70">
+                  Self-host it
                 </ButtonLink>
               </div>
             </div>
           </div>
         </section>
-        <section className="mx-auto mt-20 max-w-[1320px] px-4 sm:px-6">
+        <section className="relative z-10 mx-auto -mt-[clamp(120px,12vw,200px)] max-w-[1320px] px-4 sm:px-6">
           <div className="rise" style={{ animationDelay: "160ms" }}>
             <AppWindow />
           </div>
@@ -102,7 +110,8 @@ export default async function Landing() {
             <Tile tone="cream" label="Your keys" title="Pay your provider, not a markup" body="Plug in an OpenAI, Anthropic, Gemini, Groq or OpenRouter key, or a local model. Crewvo shows what every agent spends.">
               <div className="flex flex-wrap justify-center gap-2 py-6">
                 {PROVIDERS.map((p) => (
-                  <span key={p.id} className="flex h-9 items-center rounded-full border border-line-strong bg-card px-4 text-[13px]">
+                  <span key={p.id} className="flex h-10 items-center gap-2 rounded-full bg-card pr-4 pl-1.5 text-[13px] shadow-[0_0_0_0.5px_var(--line-strong),0_1px_2px_rgb(15_14_13/0.05)]">
+                    <AppIcon app={p.id} size={28} />
                     {p.name}
                   </span>
                 ))}
@@ -208,7 +217,7 @@ export default async function Landing() {
           <div className="mx-auto mt-12 flex max-w-[980px] flex-wrap justify-center gap-2">
             {TOOLKITS.map((t) => (
               <span key={t.slug} className="flex h-11 items-center gap-2.5 rounded-full border border-line-strong bg-card pr-4 pl-1.5 text-[14px]">
-                <Avatar name={t.name} kind="app" size={32} className="rounded-full" />
+                <AppIcon app={t.slug} size={28} />
                 {t.name}
               </span>
             ))}
@@ -389,7 +398,7 @@ export default async function Landing() {
 
 function Nav({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-30 bg-[color:var(--cream)]/55 backdrop-blur-xl backdrop-saturate-150">
+    <header className="sticky top-0 z-30 bg-white/25 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-10 px-6">
         <Link href="/" aria-label="Crewvo home">
           <Logo />
@@ -420,25 +429,6 @@ function Nav({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-function AvatarPill() {
-  const crew: [string, "user" | "agent", string?][] = [
-    ["Farah Siddiqui", "user"],
-    ["Iris", "agent", "slate"],
-    ["Omar Haq", "user"],
-    ["Sami", "agent", "teal"],
-    ["Bilal", "agent", "sage"],
-  ];
-  return (
-    <span className="flex h-12 items-center rounded-full border border-line-strong bg-card/80 px-1.5">
-      {crew.map(([n, k, t], i) => (
-        <span key={n} className={cx(k === "agent" ? "rounded-[11px]" : "rounded-full", "ring-2 ring-[color:var(--card)]", i && "-ml-2")}>
-          <Avatar name={n} kind={k} tone={t} size={36} />
-        </span>
-      ))}
-      <span className="-ml-2 flex size-9 items-center justify-center rounded-full border border-dashed border-line-strong bg-card text-[16px] text-muted">+</span>
-    </span>
-  );
-}
 
 function Tile({ tone, label, title, body, children }: { tone: "sage" | "clay" | "mist" | "cream"; label: string; title: string; body: string; children: React.ReactNode }) {
   const bg = { sage: "bg-sage", clay: "bg-clay", mist: "bg-mist", cream: "bg-cream-2" }[tone];

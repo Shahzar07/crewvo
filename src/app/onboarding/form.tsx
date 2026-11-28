@@ -7,6 +7,7 @@ import { Avatar, Field, Input, Select, cx } from "@/components/ui";
 import { TEMPLATES } from "@/lib/templates";
 import { PROVIDERS, toolkitName } from "@/lib/catalog";
 import { createWorkspaceAction } from "./actions";
+import { AppStack } from "@/components/app-icon";
 
 export function OnboardingForm() {
   const [picked, setPicked] = useState<string[]>(["inbox", "support", "briefing"]);
@@ -48,7 +49,7 @@ export function OnboardingForm() {
                     <span className="text-text-2">{t.role}</span>
                   </span>
                   <span className="text-[13px] text-text-2">{t.summary}</span>
-                  <span className="font-mono text-[12px] text-muted">{t.toolkits.map(toolkitName).join(" · ")}</span>
+                  <span className="mt-1 flex items-center gap-2"><AppStack apps={t.toolkits} size={20} /><span className="text-[12px] text-muted">{t.toolkits.map(toolkitName).join(", ")}</span></span>
                 </span>
                 <span
                   className={cx(

@@ -2,13 +2,15 @@
 
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { Avatar, Button, Input, Meta, Select, StatusDot } from "@/components/ui";
+import { Button, Input, Meta, Select, StatusDot } from "@/components/ui";
+import { AppIcon } from "@/components/app-icon";
 import { connectApp, removeConnection, setConnectionAccess } from "../../actions";
 
 export function ConnectionRow(props: {
   workspaceId: string;
   id: string;
   name: string;
+  app: string;
   status: string;
   access: string;
   owner: string;
@@ -19,7 +21,7 @@ export function ConnectionRow(props: {
   return (
     <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <Avatar name={props.name} kind="app" size={28} />
+        <AppIcon app={props.app} size={36} />
         <div className="flex min-w-0 flex-col">
           <span className="text-[14px] font-medium">{props.name}</span>
           <span className="flex items-center gap-2 text-[13px] text-text-2">

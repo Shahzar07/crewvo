@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowUp, AtSign, Bot, Hash, Layers, Lock, PanelRight, Wrench, X } from "lucide-react";
+import { ArrowUp, AtSign, Bot, Hash, Layers, Lock, PanelRight, X } from "lucide-react";
 import { Avatar, Meta, cx } from "../ui";
 import { RichText } from "./rich-text";
+import { AppIcon, toolkitFromTool } from "../app-icon";
+import { toolkitName } from "@/lib/catalog";
 import { DraftCard } from "./draft-card";
 import { RoomPanel } from "./room-panel";
 import { markRoomRead, sendMessage } from "@/app/w/actions";
@@ -292,20 +294,38 @@ function MessageRow({
         ) : failed && isAgent ? (
           <p className="max-w-[640px] rounded-2xl border border-dashed border-line-strong px-4 py-2.5 text-[14px] leading-[22px] text-text-2">{m.body}</p>
         ) : (
-          <div className="max-w-[640px] rounded-2xl rounded-tl-md bg-raised px-4 py-2.5 text-[15px] leading-[23px] text-text">
+          <div
+            className={cx(
+              "max-w-[640px] rounded-[20px] rounded-tl-[6px] px-4 py-2.5 text-[15px] leading-[23px] text-text",
+              isAgent ? "bg-card shadow-[0_0_0_0.5px_var(--line-strong),0_1px_3px_rgb(15_14_13/0.05)]" : "bg-raised",
+            )}
+          >
             <RichText text={m.body} handles={handles} />
           </div>
         )}
         {failed && m.authorType === "user" ? <p className="text-[13px] text-negative">Not sent. Check your connection and try again</p> : null}
         {m.meta.toolCalls?.length ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            {m.meta.toolCalls.map((t, i) => (
-              <span key={i} className="inline-flex h-6 items-center gap-1.5 rounded-full border border-line px-2.5 font-mono text-[11px] text-muted">
-                <Wrench className="size-3" strokeWidth={1.5} />
-                {t.tool.toLowerCase().replace(/_/g, " ")}
-                {t.ok ? "" : " · failed"}
-              </span>
-            ))}
+            {m.meta.toolCalls.map((t, i) => {
+              const memory = t.tool.startsWith("memory_");
+              const app = memory ? null : toolkitFromTool(t.tool);
+              const label = memory
+                ? { memory_search: "Searched memory", memory_inspect: "Read a memory card", memory_unfold: "Unfolded a memory card" }[t.tool] ?? "Memory"
+                : `${toolkitName(app!)} · ${t.tool.split("_").slice(1).join(" ").toLowerCase()}`;
+              return (
+                <span key={i} className="inline-flex h-7 items-center gap-1.5 rounded-full bg-card pr-3 pl-1 text-[12px] text-text-2 shadow-[0_0_0_0.5px_var(--line-strong)]">
+                  {memory ? (
+                    <span className="flex size-5 items-center justify-center rounded-full bg-raised text-muted">
+                      <Layers className="size-3" strokeWidth={1.75} />
+                    </span>
+                  ) : (
+                    <AppIcon app={app!} size={20} />
+                  )}
+                  {label}
+                  {t.ok ? null : <span className="text-negative">· failed</span>}
+                </span>
+              );
+            })}
           </div>
         ) : null}
       </div>
@@ -389,7 +409,7 @@ function Composer({ agents, onSend, roomName }: { agents: Props["availableAgents
             ))}
           </div>
         ) : null}
-        <div className="rounded-2xl border border-line-strong bg-card shadow-sm transition-[border-color,box-shadow] focus-within:border-[color:var(--muted)] focus-within:shadow-md">
+        <div className="rounded-[22px] bg-card shadow-[0_0_0_0.5px_var(--line-strong),0_4px_16px_rgb(15_14_13/0.06)] transition-shadow focus-within:shadow-[0_0_0_1px_var(--muted),0_8px_28px_rgb(15_14_13/0.09)]">
           <textarea
             ref={ref}
             value={text}
