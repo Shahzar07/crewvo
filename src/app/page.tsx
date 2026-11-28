@@ -18,46 +18,50 @@ export default async function Landing() {
       <div className="relative z-10 overflow-x-clip">
         <Nav signedIn={Boolean(user)} />
 
-        {/* Hero: one scene. People and their agents at one long table, the words in the calm sky above it. */}
-        <section className="relative -mt-16 bg-[#acb2c9]">
-          <div className="relative h-[clamp(620px,62vw,900px)] w-full overflow-hidden">
+        {/* Hero: the painting is the opening scene (a team and its agents at one table), the words follow on cream. */}
+        <section className="relative -mt-16">
+          <div className="relative h-[clamp(340px,42vw,600px)] w-full overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/hero-table.webp"
               srcSet="/hero-table-1200.webp 1200w, /hero-table.webp 2400w"
               sizes="100vw"
-              alt="A long white table across a salt flat at sunrise, where people work side by side with smooth sculpted figures standing in for their AI agents"
-              className="absolute inset-0 size-full object-cover object-[30%_100%]"
+              alt="An oil painting of a team at a long table under stone arches by a lake: people working and laughing alongside friendly ivory-faced agents in crewvo T-shirts, passing papers, pointing at pinned cards and pouring tea"
+              className="hero-pan absolute inset-0 size-full object-cover object-[50%_58%]"
               fetchPriority="high"
             />
-            <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#acb2c9] to-transparent" aria-hidden />
-            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[color:var(--cream)]" aria-hidden />
-
-            <div className="relative mx-auto flex max-w-[1280px] flex-col items-center px-6 pt-32 text-center sm:pt-36">
-              <p className="rise mb-5 inline-flex items-center gap-2 rounded-full bg-white/45 px-3 py-1 text-[12px] font-medium text-[#3a3548] ring-1 ring-white/60 backdrop-blur-md">
-                <span className="size-1.5 rounded-full bg-accent" />
-                Open source · bring your own keys · free
+            {/* A soft hand-drawn edge that drifts slowly, where the painting meets the page */}
+            <div className="absolute inset-x-0 -bottom-px h-[26px] overflow-hidden" aria-hidden>
+              <svg className="hero-edge absolute bottom-0 left-0 h-[26px] w-[200%]" viewBox="0 0 2400 26" preserveAspectRatio="none">
+                <path
+                  fill="var(--cream)"
+                  d={`M0 26 ${Array.from({ length: 60 }, (_, i) => `Q${i * 40 + 10} ${i % 2 ? 4 : 10} ${i * 40 + 20} 12 T${i * 40 + 40} 12`).join(" ")} L2400 26 Z`}
+                />
+              </svg>
+            </div>
+          </div>
+          <div className="mx-auto grid max-w-[1280px] items-end gap-8 px-6 pt-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:pt-12">
+            <h1 className="rise font-serif text-[clamp(42px,5vw,68px)] leading-[1.02] tracking-[-0.01em]" style={{ animationDelay: "500ms" }}>
+              Your team and its agents,
+              <br className="hidden sm:block" />{" "}
+              <em className="text-[color:var(--muted)]">at one table.</em>
+            </h1>
+            <div className="rise flex flex-col gap-5 pb-2" style={{ animationDelay: "650ms" }}>
+              <p className="text-[17px] leading-[27px] text-text-2">
+                One workspace where people and AI agents share rooms, memory and apps. <span className="text-text">Agents draft, people approve.</span>
               </p>
-              <h1 className="rise font-serif text-[clamp(44px,5.2vw,74px)] leading-[1.02] tracking-[-0.01em] text-[#1d1a26]" style={{ animationDelay: "60ms" }}>
-                Your team and its agents,
-                <br />
-                <em className="text-[#4a4560]">at one table.</em>
-              </h1>
-              <p className="rise mt-5 max-w-[40ch] text-[17px] leading-[27px] text-[#3a3548]" style={{ animationDelay: "120ms" }}>
-                One workspace where people and AI agents share rooms, memory and apps. Agents draft, people approve.
-              </p>
-              <div className="rise mt-8 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: "180ms" }}>
+              <div className="flex flex-wrap items-center gap-3">
                 <ButtonLink href={start} variant="primary" size="lg">
                   {user ? "Open Crewvo" : "Start free"}
                 </ButtonLink>
-                <ButtonLink href={REPO} variant="secondary" size="lg" className="border-white/60 bg-white/50 backdrop-blur-md hover:bg-white/70">
+                <ButtonLink href={REPO} variant="secondary" size="lg" className="bg-transparent">
                   Self-host it
                 </ButtonLink>
               </div>
             </div>
           </div>
         </section>
-        <section className="relative z-10 mx-auto -mt-[clamp(120px,12vw,200px)] max-w-[1320px] px-4 sm:px-6">
+        <section className="relative z-10 mx-auto mt-16 max-w-[1320px] px-4 sm:px-6">
           <div className="rise" style={{ animationDelay: "160ms" }}>
             <AppWindow />
           </div>
@@ -117,6 +121,34 @@ export default async function Landing() {
                 ))}
               </div>
             </Tile>
+          </div>
+        </section>
+
+        {/* Motion: an approval, start to finish */}
+        <section className="mx-auto max-w-[1200px] px-6 pt-32 sm:pt-40">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <div className="flex flex-col gap-5">
+              <p className="font-mono text-[13px] text-muted">Watch an approval</p>
+              <h2 className="display text-[36px] leading-[1.02] text-balance sm:text-[48px]">
+                Iris drafts it. <span className="text-[color:var(--muted)]">You send it.</span>
+              </h2>
+              <p className="max-w-[40ch] text-[16px] leading-[25px] text-text-2">
+                Every email, post or WhatsApp reply arrives in the room as a preview with one decision on it. Edit it, approve it or decline it. Nothing leaves without a person.
+              </p>
+            </div>
+            <div className="overflow-hidden rounded-[24px] bg-card shadow-lg ring-1 ring-black/5">
+              <video
+                className="block aspect-video w-full"
+                src="/motion/approval.mp4"
+                poster="/motion/approval-poster.jpg"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label="A Crewvo room: the view moves in on an email that the agent Iris drafted, waiting for approval"
+              />
+            </div>
           </div>
         </section>
 
@@ -398,7 +430,7 @@ export default async function Landing() {
 
 function Nav({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-30 bg-white/25 backdrop-blur-xl backdrop-saturate-150">
+    <header className="sticky top-0 z-30 bg-[color:var(--cream)]/70 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-10 px-6">
         <Link href="/" aria-label="Crewvo home">
           <Logo />

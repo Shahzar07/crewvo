@@ -223,19 +223,33 @@ export function Section({ title, description, children, actions }: { title: stri
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={clsx("inline-flex items-center gap-2 text-[18px] display-soft", className)}>
-      <LogoMark />
-      crewvo
+    <span
+      className={clsx("inline-flex items-baseline text-[21px] leading-none text-text select-none", className)}
+      style={{ fontFamily: "var(--font-display)", fontStretch: "108%", fontWeight: 800, letterSpacing: "-0.045em" }}
+      aria-label="crewvo"
+    >
+      <span aria-hidden>crewv</span>
+      <LogoO />
     </span>
   );
 }
 
-/** A round seat and a square seat at one table: a person and an agent. */
+/** The final "o" of the wordmark: a ring with a green dot, someone at the centre of the room. */
+function LogoO() {
+  return (
+    <svg aria-hidden viewBox="0 0 20 20" style={{ width: "0.66em", height: "0.66em", marginLeft: "0.02em", transform: "translateY(0.04em)" }}>
+      <circle cx="10" cy="10" r="7.4" fill="none" stroke="currentColor" strokeWidth="3.6" />
+      <circle cx="10" cy="10" r="2.6" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+/** Symbol-only mark for tight spaces (rail, favicon): the "o" on its own. */
 export function LogoMark({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden>
-      <circle cx="6.5" cy="10" r="5" fill="currentColor" />
-      <rect x="10" y="5" width="9" height="10" rx="3" fill="var(--accent)" />
+      <circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" strokeWidth="3.8" />
+      <circle cx="10" cy="10" r="2.8" fill="var(--accent)" />
     </svg>
   );
 }

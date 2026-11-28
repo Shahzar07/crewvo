@@ -335,3 +335,35 @@
     animation: none !important;
   }
 }
+
+/* Landing hero: the painting settles in with a slow zoom-out, and its lower edge drifts like a hand-cut paper border. */
+.hero-pan {
+  animation: hero-settle 2.4s var(--ease-out) both;
+}
+.hero-edge {
+  animation: hero-drift 38s linear infinite;
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.06);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes hero-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-pan,
+  .hero-edge {
+    animation: none;
+  }
+}
